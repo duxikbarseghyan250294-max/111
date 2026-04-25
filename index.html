@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Աշխարհի Լավագույն Հանգստի Գոտիները | AI Օգնական</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans Armenian', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                        url('https://images.unsplash.com/photo-1506929113675-b55f949b654d?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-zoom:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Չատի պատուհանի ոճերը */
+        #chat-window {
+            display: none;
+            height: 400px;
+        }
+        #chat-window.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Նավիգացիա -->
+    <nav class="fixed w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-bold text-blue-600">TravelWorld</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#" class="hover:text-blue-600 px-3 py-2 transition">Գլխավոր</a>
+                        <a href="#destinations" class="hover:text-blue-600 px-3 py-2 transition">Ուղղություններ</a>
+                        <a href="#ai-planner" class="hover:text-blue-600 px-3 py-2 transition font-semibold text-purple-600">✨ AI Պլանավորող</a>
+                        <a href="#" class="bg-blue-600 text-white px-5 py-2 rounded-full hover:bg-blue-700 transition shadow-lg">Ամրագրել</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Բաժին -->
+    <section class="hero-section h-screen flex items-center justify-center text-center text-white px-4">
+        <div class="max-w-3xl">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 drop-shadow-lg text-white">Բացահայտեք Դրախտը</h1>
+            <p class="text-xl md:text-2xl mb-8 drop-shadow-md text-white">Աշխարհի ամենագեղեցիկ և հանգիստ անկյունները սպասում են ձեզ:</p>
+            <div class="space-x-4">
+                <a href="#destinations" class="inline-block bg-white text-blue-900 px-8 py-3 rounded-full font-bold text-lg hover:bg-blue-50 transition transform hover:-translate-y-1 shadow-xl">
+                    Տեսնել ավելին
+                </a>
+                <a href="#ai-planner" class="inline-block bg-purple-600 text-white px-8 py-3 rounded-full font-bold text-lg hover:bg-purple-700 transition transform hover:-translate-y-1 shadow-xl">
+                    ✨ Պլանավորել AI-ով
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ✨ AI Ճամփորդական Պլանավորող -->
+    <section id="ai-planner" class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">✨ Անհատական AI Պլանավորող</h2>
+                <p class="text-gray-600">Նկարագրեք ձեր երազանքների հանգիստը, և Gemini-ն կկազմի լավագույն ուղեցույցը ձեզ համար:</p>
+            </div>
+            
+            <div class="bg-gray-50 p-6 rounded-3xl shadow-inner border border-gray-100">
+                <textarea id="planner-input" rows="4" class="w-full p-4 rounded-2xl border-none focus:ring-2 focus:ring-purple-500 text-lg shadow-sm" placeholder="Օրինակ՝ Ես ուզում եմ 7-օրյա հանգիստ Իտալիայում, որը ներառում է պատմական վայրեր և համեղ սնունդ..."></textarea>
+                <div class="mt-4 flex justify-end">
+                    <button id="generate-plan-btn" class="bg-purple-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-purple-700 transition flex items-center gap-2">
+                        <span>✨ Ստեղծել Պլանը</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="planner-result" class="mt-8 p-6 bg-purple-50 rounded-3xl border border-purple-100 hidden">
+                <div id="planner-loading" class="hidden flex justify-center py-10">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+                </div>
+                <div id="planner-text" class="prose prose-purple max-w-none text-gray-800 leading-relaxed"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Հանգստավայրերի Ցանկ -->
+    <section id="destinations" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-gray-900 mb-4">Թոփ Ուղղություններ</h2>
+            <div class="w-24 h-1 bg-blue-600 mx-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            <!-- Մալդիվներ -->
+            <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-zoom transition duration-500 border border-gray-100">
+                <div class="relative h-64 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=800&q=80" alt="" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute top-4 right-4 bg-white/90 px-3 py-1 rounded-full text-sm font-semibold text-blue-600 shadow-sm">Սկսած $1,200</div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold mb-2">Մալդիվյան Կղզիներ</h3>
+                    <p class="text-gray-600 mb-4">Բյուրեղյա մաքուր ջուր, սպիտակ ավազ և շքեղ վիլլաներ օվկիանոսի վրա:</p>
+                    <button class="text-blue-600 font-bold hover:underline" onclick="askAbout('Maldives')">✨ Հարցնել AI-ին →</button>
+                </div>
+            </div>
+
+            <!-- Սանտորինի -->
+            <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-zoom transition duration-500 border border-gray-100">
+                <div class="relative h-64 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=800&q=80" alt="" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute top-4 right-4 bg-white/90 px-3 py-1 rounded-full text-sm font-semibold text-blue-600 shadow-sm">Սկսած $850</div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold mb-2">Սանտորինի, Հունաստան</h3>
+                    <p class="text-gray-600 mb-4">Ճերմակ տնակներ, կապույտ գմբեթներ և աշխարհի ամենագեղեցիկ մայրամուտները:</p>
+                    <button class="text-blue-600 font-bold hover:underline" onclick="askAbout('Santorini')">✨ Հարցնել AI-ին →</button>
+                </div>
+            </div>
+
+            <!-- Բալի -->
+            <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-zoom transition duration-500 border border-gray-100">
+                <div class="relative h-64 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80" alt="" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute top-4 right-4 bg-white/90 px-3 py-1 rounded-full text-sm font-semibold text-blue-600 shadow-sm">Սկսած $700</div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold mb-2">Բալի, Ինդոնեզիա</h3>
+                    <p class="text-gray-600 mb-4">Էկզոտիկ ջունգլիներ, հնագույն տաճարներ և հանգստացնող սպա կենտրոններ:</p>
+                    <button class="text-blue-600 font-bold hover:underline" onclick="askAbout('Bali')">✨ Հարցնել AI-ին →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ✨ AI Չատ Օգնական (Floating) -->
+    <div class="fixed bottom-6 right-6 z-[60]">
+        <button id="chat-toggle" class="bg-blue-600 text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+        </button>
+        
+        <div id="chat-window" class="absolute bottom-20 right-0 w-80 md:w-96 bg-white rounded-3xl shadow-2xl border border-gray-100 flex-col overflow-hidden hidden">
+            <div class="bg-blue-600 p-4 text-white font-bold flex justify-between items-center">
+                <span>✨ TravelWorld AI Օգնական</span>
+                <button id="close-chat" class="text-white opacity-70 hover:opacity-100">✕</button>
+            </div>
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 bg-gray-50 text-sm">
+                <div class="bg-blue-100 p-3 rounded-2xl rounded-tl-none mr-8">Բարև: Ես ձեր խելացի օգնականն եմ: Ինչո՞վ կարող եմ օգնել ձեր ճամփորդության հարցում:</div>
+            </div>
+            <div class="p-4 border-t bg-white">
+                <div class="flex gap-2">
+                    <input type="text" id="chat-input" class="flex-1 border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Գրեք ձեր հարցը...">
+                    <button id="send-chat" class="bg-blue-600 text-white p-2 rounded-xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ֆուտեր -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <h4 class="text-2xl font-bold mb-4 text-blue-400">TravelWorld</h4>
+                <p class="text-gray-400">Ձեր պատուհանը դեպի աշխարհի ամենագեղեցիկ վայրերը:</p>
+            </div>
+            <div>
+                <h4 class="text-xl font-bold mb-4">Կոնտակտներ</h4>
+                <p class="text-gray-400">Էլ. փոստ: info@travelworld.am</p>
+                <p class="text-gray-400">Հեռ: +374 10 00-00-00</p>
+            </div>
+            <div>
+                <h4 class="text-xl font-bold mb-4">Բաժանորդագրություն</h4>
+                <div class="flex">
+                    <input type="email" placeholder="Ձեր էլ. հասցեն" class="bg-gray-800 text-white px-4 py-2 rounded-l-lg focus:outline-none w-full">
+                    <button class="bg-blue-600 px-4 py-2 rounded-r-lg hover:bg-blue-700">Ուղարկել</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const apiKey = ""; // Ավտոմատ կերպով կտրամադրվի միջավայրի կողմից
+        const MODEL_NAME = "gemini-2.5-flash-preview-09-2025";
+
+        // Gemini API զանգերի ֆունկցիա՝ exponential backoff-ով
+        async function callGemini(prompt, systemPrompt = "") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "Ներողություն, տեղի ունեցավ սխալ: Խնդրում ենք փորձել կրկին:";
+                } catch (error) {
+                    if (i === 4) throw error;
+                    await new Promise(res => setTimeout(res, Math.pow(2, i) * 1000));
+                }
+            }
+        }
+
+        // --- ✨ AI Պլանավորողի տրամաբանություն ---
+        const generatePlanBtn = document.getElementById('generate-plan-btn');
+        const plannerInput = document.getElementById('planner-input');
+        const plannerResult = document.getElementById('planner-result');
+        const plannerText = document.getElementById('planner-text');
+        const plannerLoading = document.getElementById('planner-loading');
+
+        generatePlanBtn.addEventListener('click', async () => {
+            const userInput = plannerInput.value.trim();
+            if (!userInput) return;
+
+            plannerResult.classList.remove('hidden');
+            plannerLoading.classList.remove('hidden');
+            plannerText.innerText = "";
+            
+            const systemPrompt = "You are a professional travel planner. Create a detailed, attractive travel itinerary in Armenian. Use markdown for formatting. Be enthusiastic and helpful.";
+            const result = await callGemini(userInput, systemPrompt);
+            
+            plannerLoading.classList.add('hidden');
+            plannerText.innerText = result;
+        });
+
+        // --- ✨ AI Չատի տրամաբանություն ---
+        const chatToggle = document.getElementById('chat-toggle');
+        const chatWindow = document.getElementById('chat-window');
+        const closeChat = document.getElementById('close-chat');
+        const chatInput = document.getElementById('chat-input');
+        const sendChat = document.getElementById('send-chat');
+        const chatMessages = document.getElementById('chat-messages');
+
+        chatToggle.addEventListener('click', () => chatWindow.classList.toggle('active'));
+        closeChat.addEventListener('click', () => chatWindow.classList.remove('active'));
+
+        async function handleChat() {
+            const msg = chatInput.value.trim();
+            if (!msg) return;
+
+            // Ավելացնել օգտատիրոջ հաղորդագրությունը
+            const userDiv = document.createElement('div');
+            userDiv.className = "bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none ml-8 self-end";
+            userDiv.innerText = msg;
+            chatMessages.appendChild(userDiv);
+            chatInput.value = "";
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // AI պատասխան
+            const systemPrompt = "You are a helpful travel assistant for TravelWorld website. Answer questions about resorts and tourism in Armenian. Keep answers concise and friendly.";
+            const response = await callGemini(msg, systemPrompt);
+
+            const aiDiv = document.createElement('div');
+            aiDiv.className = "bg-blue-100 p-3 rounded-2xl rounded-tl-none mr-8";
+            aiDiv.innerText = response;
+            chatMessages.appendChild(aiDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        sendChat.addEventListener('click', handleChat);
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleChat(); });
+
+        // Ֆունկցիա՝ քարտի միջոցով հարցնելու համար
+        window.askAbout = (place) => {
+            chatWindow.classList.add('active');
+            chatInput.value = `Ի՞նչ կարող ես պատմել ${place}-ի մասին:`;
+            handleChat();
+        };
+
+    </script>
+</body>
+</html>
